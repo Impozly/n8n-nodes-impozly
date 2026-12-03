@@ -18,7 +18,7 @@ export class ImpozlyApi implements ICredentialType {
 			displayName: 'Base URL',
 			name: 'baseUrl',
 			type: 'string',
-			default: 'https://ca-impozly-prod.gentlecoast-d8f8f449.eastus.azurecontainerapps.io',
+			default: 'https://impozly.com',
 			placeholder: 'https://your-impozly-host',
 			description: 'Root URL of the Impozly instance (no trailing slash)',
 			required: true,

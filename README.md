@@ -26,7 +26,7 @@ Create an **Impozly API** credential with:
 
 | Field | Description |
 |-------|-------------|
-| **Base URL** | Your Impozly instance root, no trailing slash. Default: the production Azure container app URL. |
+| **Base URL** | Your Impozly instance root, no trailing slash. Default: `https://impozly.com`. |
 | **API Key** | Your Impozly API key. Sent as the `X-Api-Key` header. **Studio plan required.** |
 
 You can hold separate credentials for prod / staging / self-hosted instances.
