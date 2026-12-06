@@ -1,6 +1,6 @@
 {
   "name": "@impozly/n8n-nodes-impozly",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Impozly PDF imposition community node for n8n",
   "license": "MIT",
   "homepage": "https://impozly.com",

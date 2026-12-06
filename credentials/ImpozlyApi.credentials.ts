@@ -1,4 +1,10 @@
-import type { ICredentialType, INodeProperties } from 'n8n-workflow';
+import type {
+	IAuthenticateGeneric,
+	Icon,
+	ICredentialTestRequest,
+	ICredentialType,
+	INodeProperties,
+} from 'n8n-workflow';
 
 /**
  * Impozly API key credential.
@@ -9,7 +15,7 @@ export class ImpozlyApi implements ICredentialType {
 
 	displayName = 'Impozly API';
 
-	icon = { light: 'file:../nodes/Impozly/impozly.svg', dark: 'file:../nodes/Impozly/impozly.dark.svg' } as const;
+	icon: Icon = { light: 'file:../nodes/Impozly/impozly.svg', dark: 'file:../nodes/Impozly/impozly.dark.svg' };
 
 	documentationUrl = 'https://impozly.com';
 
@@ -37,8 +43,8 @@ export class ImpozlyApi implements ICredentialType {
 	];
 
 	// Authenticate via X-Api-Key header on every request.
-	authenticate = {
-		type: 'generic' as const,
+	authenticate: IAuthenticateGeneric = {
+		type: 'generic',
 		properties: {
 			headers: {
 				'X-Api-Key': '={{$credentials.apiKey}}',
@@ -46,13 +52,12 @@ export class ImpozlyApi implements ICredentialType {
 		},
 	};
 
-	// Lightweight credential test — a missing job should return 404 (auth OK),
-	// a bad key returns 401/403.
-	test = {
+	// Credential test — list jobs returns 200 with valid auth, 401/403 without.
+	test: ICredentialTestRequest = {
 		request: {
 			baseURL: '={{$credentials.baseUrl}}',
-			url: '/api/v1/gangup/jobs/credential-test',
-			method: 'GET' as const,
+			url: '/api/v1/gangup/jobs',
+			method: 'GET',
 		},
 	};
 }
