@@ -9,7 +9,7 @@ export class ImpozlyApi implements ICredentialType {
 
 	displayName = 'Impozly API';
 
-	icon = 'file:../nodes/Impozly/impozly.svg' as const;
+	icon = { light: 'file:../nodes/Impozly/impozly.svg', dark: 'file:../nodes/Impozly/impozly.dark.svg' } as const;
 
 	documentationUrl = 'https://impozly.com';
 

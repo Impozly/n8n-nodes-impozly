@@ -22,7 +22,7 @@ export class Impozly implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Impozly',
 		name: 'impozly',
-		icon: 'file:impozly.svg',
+		icon: { light: 'file:impozly.svg', dark: 'file:impozly.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["resource"] + ": " + $parameter["operation"]}}',
