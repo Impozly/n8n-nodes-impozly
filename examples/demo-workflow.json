@@ -7,7 +7,10 @@
       "name": "Start Demo",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [250, 300]
+      "position": [
+        250,
+        300
+      ]
     },
     {
       "parameters": {
@@ -22,7 +25,10 @@
       "name": "Impose (By URL)",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [470, 200]
+      "position": [
+        470,
+        200
+      ]
     },
     {
       "parameters": {
@@ -36,7 +42,10 @@
       "name": "Gang-Up Create Job",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [470, 420]
+      "position": [
+        470,
+        420
+      ]
     },
     {
       "parameters": {
@@ -48,18 +57,132 @@
       "name": "Get Job Status",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [690, 420]
+      "position": [
+        690,
+        420
+      ]
     },
     {
       "parameters": {
-        "waitAmount": 12,
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-7fe406b6",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "Completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-completed",
+      "name": "Job Completed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        910,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-2bb95b9c",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "Queued",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c-b4ce61c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "Running",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "if-running",
+      "name": "Still Running?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        910,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c-2f87a961",
+              "leftValue": "={{ (Date.now() - new Date($('Gang-Up Create Job').first().json.createdUtc).getTime()) / 1000 }}",
+              "rightValue": 120,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-time",
+      "name": "Under 2 Minutes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1130,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "waitAmount": 5,
         "waitUnit": "seconds"
       },
       "id": "wait-for-job",
-      "name": "Wait For Job",
+      "name": "Wait 5 Seconds",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [910, 420]
+      "position": [
+        1350,
+        640
+      ]
     },
     {
       "parameters": {
@@ -71,7 +194,23 @@
       "name": "Download Output",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [1130, 420]
+      "position": [
+        1350,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Gang-up job did not finish within 2 minutes"
+      },
+      "id": "stop-timeout",
+      "name": "Stop: Timed Out",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1570,
+        640
+      ]
     },
     {
       "parameters": {
@@ -83,36 +222,107 @@
       "name": "Cancel Job (run on its own)",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [690, 640]
+      "position": [
+        690,
+        860
+      ]
     }
   ],
   "connections": {
     "Start Demo": {
       "main": [
         [
-          { "node": "Impose (By URL)", "type": "main", "index": 0 },
-          { "node": "Gang-Up Create Job", "type": "main", "index": 0 }
+          {
+            "node": "Impose (By URL)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gang-Up Create Job",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Gang-Up Create Job": {
       "main": [
         [
-          { "node": "Get Job Status", "type": "main", "index": 0 }
+          {
+            "node": "Get Job Status",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Get Job Status": {
       "main": [
         [
-          { "node": "Wait For Job", "type": "main", "index": 0 }
+          {
+            "node": "Job Completed?",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Wait For Job": {
+    "Job Completed?": {
       "main": [
         [
-          { "node": "Download Output", "type": "main", "index": 0 }
+          {
+            "node": "Download Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Still Running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still Running?": {
+      "main": [
+        [
+          {
+            "node": "Under 2 Minutes?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Under 2 Minutes?": {
+      "main": [
+        [
+          {
+            "node": "Wait 5 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Timed Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Job Status",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }
