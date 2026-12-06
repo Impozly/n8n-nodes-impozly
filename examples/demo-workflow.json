@@ -22,13 +22,7 @@
       "name": "Impose (By URL)",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [470, 200],
-      "credentials": {
-        "impozlyApi": {
-          "id": "",
-          "name": "Impozly API"
-        }
-      }
+      "position": [470, 200]
     },
     {
       "parameters": {
@@ -42,13 +36,7 @@
       "name": "Gang-Up Create Job",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [470, 420],
-      "credentials": {
-        "impozlyApi": {
-          "id": "",
-          "name": "Impozly API"
-        }
-      }
+      "position": [470, 420]
     },
     {
       "parameters": {
@@ -60,13 +48,18 @@
       "name": "Get Job Status",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [690, 420],
-      "credentials": {
-        "impozlyApi": {
-          "id": "",
-          "name": "Impozly API"
-        }
-      }
+      "position": [690, 420]
+    },
+    {
+      "parameters": {
+        "waitAmount": 12,
+        "waitUnit": "seconds"
+      },
+      "id": "wait-for-job",
+      "name": "Wait For Job",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [910, 420]
     },
     {
       "parameters": {
@@ -78,74 +71,48 @@
       "name": "Download Output",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [910, 420],
-      "credentials": {
-        "impozlyApi": {
-          "id": "",
-          "name": "Impozly API"
-        }
-      }
+      "position": [1130, 420]
     },
     {
       "parameters": {
         "resource": "gangUp",
         "operation": "cancel",
-        "jobKey": "={{ $json.jobKey }}"
+        "jobKey": ""
       },
       "id": "gangup-cancel",
-      "name": "Cancel Job",
+      "name": "Cancel Job (run on its own)",
       "type": "impozly",
       "typeVersion": 1,
-      "position": [690, 620],
-      "credentials": {
-        "impozlyApi": {
-          "id": "",
-          "name": "Impozly API"
-        }
-      }
+      "position": [690, 640]
     }
   ],
   "connections": {
     "Start Demo": {
       "main": [
         [
-          {
-            "node": "Impose (By URL)",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Gang-Up Create Job",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Impose (By URL)", "type": "main", "index": 0 },
+          { "node": "Gang-Up Create Job", "type": "main", "index": 0 }
         ]
       ]
     },
     "Gang-Up Create Job": {
       "main": [
         [
-          {
-            "node": "Get Job Status",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Cancel Job",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Get Job Status", "type": "main", "index": 0 }
         ]
       ]
     },
     "Get Job Status": {
       "main": [
         [
-          {
-            "node": "Download Output",
-            "type": "main",
-            "index": 0
-          }
+          { "node": "Wait For Job", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Wait For Job": {
+      "main": [
+        [
+          { "node": "Download Output", "type": "main", "index": 0 }
         ]
       ]
     }
