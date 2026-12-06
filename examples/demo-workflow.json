@@ -1,0 +1,153 @@
+{
+  "name": "Impozly Node Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Start Demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "resource": "imposition",
+        "operation": "impose",
+        "sourceUrl": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+        "imposeJobName": "n8n-demo",
+        "settingsJson": "{\n  \"mode\": \"StepAndRepeat\",\n  \"autoLayout\": true,\n  \"paperSizeName\": \"Letter\",\n  \"addCropMarks\": true\n}",
+        "responseFormat": "json"
+      },
+      "id": "impose-url",
+      "name": "Impose (By URL)",
+      "type": "impozly",
+      "typeVersion": 1,
+      "position": [470, 200],
+      "credentials": {
+        "impozlyApi": {
+          "id": "",
+          "name": "Impozly API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "gangUp",
+        "operation": "createJob",
+        "filesJson": "[\n  {\n    \"url\": \"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf\",\n    \"copies\": 2,\n    \"rotationDeg\": 0\n  },\n  {\n    \"url\": \"https://www.africau.edu/images/default/sample.pdf\",\n    \"copies\": 1,\n    \"rotationDeg\": 0\n  }\n]",
+        "gangJobName": "n8n-demo-gangup",
+        "gangSettingsJson": "{\n  \"mode\": \"StepAndRepeat\",\n  \"autoLayout\": true,\n  \"paperSizeName\": \"Letter\",\n  \"addCropMarks\": true\n}"
+      },
+      "id": "gangup-create",
+      "name": "Gang-Up Create Job",
+      "type": "impozly",
+      "typeVersion": 1,
+      "position": [470, 420],
+      "credentials": {
+        "impozlyApi": {
+          "id": "",
+          "name": "Impozly API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "gangUp",
+        "operation": "getStatus",
+        "jobKey": "={{ $json.jobKey }}"
+      },
+      "id": "gangup-status",
+      "name": "Get Job Status",
+      "type": "impozly",
+      "typeVersion": 1,
+      "position": [690, 420],
+      "credentials": {
+        "impozlyApi": {
+          "id": "",
+          "name": "Impozly API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "gangUp",
+        "operation": "download",
+        "jobKey": "={{ $json.jobKey }}"
+      },
+      "id": "gangup-download",
+      "name": "Download Output",
+      "type": "impozly",
+      "typeVersion": 1,
+      "position": [910, 420],
+      "credentials": {
+        "impozlyApi": {
+          "id": "",
+          "name": "Impozly API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "gangUp",
+        "operation": "cancel",
+        "jobKey": "={{ $json.jobKey }}"
+      },
+      "id": "gangup-cancel",
+      "name": "Cancel Job",
+      "type": "impozly",
+      "typeVersion": 1,
+      "position": [690, 620],
+      "credentials": {
+        "impozlyApi": {
+          "id": "",
+          "name": "Impozly API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start Demo": {
+      "main": [
+        [
+          {
+            "node": "Impose (By URL)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gang-Up Create Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gang-Up Create Job": {
+      "main": [
+        [
+          {
+            "node": "Get Job Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Cancel Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Job Status": {
+      "main": [
+        [
+          {
+            "node": "Download Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
