@@ -1,10 +1,13 @@
 {
   "name": "@impozly/n8n-nodes-impozly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Impozly PDF imposition community node for n8n",
   "license": "MIT",
   "homepage": "https://impozly.com",
-  "author": { "name": "Impozly", "email": "ethan@impozly.com" },
+  "author": {
+    "name": "Impozly",
+    "email": "ethan@impozly.com"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/Impozly/n8n-nodes-impozly.git"
@@ -26,18 +29,25 @@
     "release": "n8n-node release",
     "prepublishOnly": "n8n-node prerelease"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "n8n": {
     "n8nNodesApiVersion": 1,
     "strict": true,
-    "credentials": ["dist/credentials/ImpozlyApi.credentials.js"],
-    "nodes": ["dist/nodes/Impozly/Impozly.node.js"]
+    "credentials": [
+      "dist/credentials/ImpozlyApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Impozly/Impozly.node.js"
+    ]
   },
-  "peerDependencies": { "n8n-workflow": "*" },
+  "peerDependencies": {
+    "n8n-workflow": ">=1.0.0"
+  },
   "devDependencies": {
     "@n8n/node-cli": "^0.23.0",
     "eslint": "9.39.4",
-    "n8n-workflow": "^3.4.1",
     "prettier": "3.8.3",
     "release-it": "20.2.0",
     "typescript": "5.9.3"
