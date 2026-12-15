@@ -117,26 +117,35 @@ export class Impozly implements INodeType {
 				},
 			},
 			{
-				displayName: 'Job Name',
-				name: 'imposeJobName',
-				type: 'string',
-				default: '',
-				placeholder: 'ACME-cards-0426',
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
 				displayOptions: {
 					show: {
 						resource: ['imposition'],
 						operation: ['impose'],
 					},
 				},
-				description:
-					'Optional. Max 80 chars, filename-safe. Names the delivered file {jobName}-imposed.pdf/.zip, the queued job display, and the slug/barcode file-name base.',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'jobName',
-						value: '={{ $value || undefined }}',
+				default: {},
+				options: [
+					{
+						displayName: 'Job Name',
+						name: 'imposeJobName',
+						type: 'string',
+						default: '',
+						placeholder: 'ACME-cards-0426',
+						description:
+							'Max 80 chars, filename-safe. Names the delivered file {jobName}-imposed.pdf/.zip, the queued job display, and the slug/barcode file-name base.',
+						routing: {
+							send: {
+								type: 'body',
+								property: 'jobName',
+								value: '={{ $value || undefined }}',
+							},
+						},
 					},
-				},
+				],
 			},
 			{
 				displayName: 'Settings JSON',
@@ -308,26 +317,67 @@ export class Impozly implements INodeType {
 				},
 			},
 			{
-				displayName: 'Job Name',
-				name: 'gangJobName',
-				type: 'string',
-				default: '',
-				placeholder: 'ACME-cards-0426',
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
 				displayOptions: {
 					show: {
 						resource: ['gangUp'],
 						operation: ['createJob'],
 					},
 				},
-				description:
-					'Optional. Max 80 chars, filename-safe. Names the delivered file {jobName}-imposed.pdf/.zip, the queued job display, and the slug/barcode file-name base.',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'jobName',
-						value: '={{ $value || undefined }}',
+				default: {},
+				options: [
+					{
+						displayName: 'Job Name',
+						name: 'gangJobName',
+						type: 'string',
+						default: '',
+						placeholder: 'ACME-cards-0426',
+						description:
+							'Max 80 chars, filename-safe. Names the delivered file {jobName}-imposed.pdf/.zip, the queued job display, and the slug/barcode file-name base.',
+						routing: {
+							send: {
+								type: 'body',
+								property: 'jobName',
+								value: '={{ $value || undefined }}',
+							},
+						},
 					},
-				},
+					{
+						displayName: 'Callback URL',
+						name: 'callbackUrl',
+						type: 'string',
+						default: '',
+						placeholder: 'https://your-n8n/webhook/gangup-done',
+						description: 'Webhook POSTed when the job completes or fails; body matches the status response',
+						routing: {
+							send: {
+								type: 'body',
+								property: 'callbackUrl',
+								value: '={{ $value || undefined }}',
+							},
+						},
+					},
+					{
+						displayName: 'Callback Secret',
+						name: 'callbackSecret',
+						type: 'string',
+						default: '',
+						typeOptions: {
+							password: true,
+						},
+						description: 'HMAC secret; callbacks carry X-Impozly-Signature: sha256=&lt;hex&gt;. Only sent when Callback URL is set.',
+						routing: {
+							send: {
+								type: 'body',
+								property: 'callbackSecret',
+								value: '={{ $value || undefined }}',
+							},
+						},
+					},
+				],
 			},
 			{
 				displayName: 'Settings JSON',
@@ -350,52 +400,6 @@ export class Impozly implements INodeType {
 						type: 'body',
 						property: 'settings',
 						value: '={{ typeof $value === "string" ? JSON.parse($value) : $value }}',
-					},
-				},
-			},
-			{
-				displayName: 'Callback URL',
-				name: 'callbackUrl',
-				type: 'string',
-				displayOptions: {
-					show: {
-						resource: ['gangUp'],
-						operation: ['createJob'],
-					},
-				},
-				default: '',
-				placeholder: 'https://your-n8n/webhook/gangup-done',
-				description:
-					'Optional webhook POSTed when the job completes or fails; body matches the status response',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'callbackUrl',
-						value: '={{ $value || undefined }}',
-					},
-				},
-			},
-			{
-				displayName: 'Callback Secret',
-				name: 'callbackSecret',
-				type: 'string',
-				displayOptions: {
-					show: {
-						resource: ['gangUp'],
-						operation: ['createJob'],
-					},
-				},
-				default: '',
-				typeOptions: {
-					password: true,
-				},
-				description:
-					'Optional HMAC secret; callbacks carry X-Impozly-Signature: sha256=&lt;hex&gt;. Only sent when Callback URL is set.',
-				routing: {
-					send: {
-						type: 'body',
-						property: 'callbackSecret',
-						value: '={{ $value || undefined }}',
 					},
 				},
 			},

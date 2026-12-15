@@ -40,8 +40,8 @@ Synchronously impose a single PDF by URL. The server has a 90-second timeout —
 | Parameter | Description |
 |-----------|-------------|
 | **Source File URL** | Public URL of the PDF (no private hosts — SSRF rules apply) |
-| **Job Name** | Optional, ≤80 filename-safe chars. Names the output `{jobName}-imposed.pdf/.zip` |
 | **Settings JSON** | Imposition settings object (see below) |
+| **Additional Fields → Job Name** | Optional, ≤80 filename-safe chars. Names the output `{jobName}-imposed.pdf/.zip` |
 | **Response Format** | **Binary** — output as a binary item (`imposed.pdf` / `imposed.zip`); **JSON** — returns `jobKey`, `downloadUrl` (single-use, 10-min expiry), `resolvedRows`/`resolvedCols`, etc. |
 
 ### Gang-Up → Create Job
@@ -51,10 +51,10 @@ Enqueue an asynchronous multi-file gang-up job from file URLs.
 | Parameter | Description |
 |-----------|-------------|
 | **Files JSON** | `[{"url":"...","copies":25,"rotationDeg":90}]` — 1–50 files, copies 1–500, rotation multiple of 90 |
-| **Job Name** | Optional |
 | **Settings JSON** | Same shape as Impose |
-| **Callback URL** | Optional webhook POSTed on terminal state |
-| **Callback Secret** | Optional HMAC secret → `X-Impozly-Signature: sha256=<hex>` on callbacks |
+| **Additional Fields → Job Name** | Optional job and output file name |
+| **Additional Fields → Callback URL** | Optional webhook POSTed on terminal state |
+| **Additional Fields → Callback Secret** | Optional HMAC secret → `X-Impozly-Signature: sha256=<hex>` on callbacks |
 
 ### Gang-Up → Get Job Status
 
@@ -106,7 +106,7 @@ HTTP Request (fetch PDF) → Impozly (Impose, Response Format: Binary) → Write
 ### Gang-up with webhook callback
 
 ```
-Impozly (Gang-Up → Create Job, Callback URL = https://your-n8n/webhook/gangup-done)
+Impozly (Gang-Up → Create Job, Additional Fields → Callback URL = https://your-n8n/webhook/gangup-done)
   → Webhook node receives terminal status JSON
   → IF status == "Completed" → Impozly (Download Output) → Write Binary File
 ```
