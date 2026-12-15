@@ -1,0 +1,103 @@
+{
+  "name": "Impozly — Impose a PDF by URL",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Impose a PDF by URL\n\n1. Install the verified **@impozly/n8n-nodes-impozly** community node.\n2. Add your **Impozly API** credential to the **Impose PDF** node.\n3. Edit **Set job details**: source URL, job name, and imposition settings.\n4. Execute the workflow. The final node returns the imposed PDF as binary data.\n\nThe source URL must be publicly reachable; Impozly blocks private and loopback hosts.",
+        "width": 520,
+        "height": 400
+      },
+      "id": "note-impose-setup",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, 40]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-impose",
+      "name": "Run Once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [580, 220]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-source-url",
+              "name": "sourceUrl",
+              "value": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+              "type": "string"
+            },
+            {
+              "id": "assignment-job-name",
+              "name": "jobName",
+              "value": "sample-step-and-repeat",
+              "type": "string"
+            },
+            {
+              "id": "assignment-settings-json",
+              "name": "settingsJson",
+              "value": "{\n  \"mode\": \"StepAndRepeat\",\n  \"autoLayout\": true,\n  \"paperSizeName\": \"Letter\",\n  \"customSourceTrimWidth\": 3.5,\n  \"customSourceTrimHeight\": 2,\n  \"addCropMarks\": true\n}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-impose-details",
+      "name": "Set job details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [800, 220]
+    },
+    {
+      "parameters": {
+        "resource": "imposition",
+        "operation": "impose",
+        "sourceUrl": "={{ $json.sourceUrl }}",
+        "additionalFields": {
+          "imposeJobName": "={{ $json.jobName }}"
+        },
+        "settingsJson": "={{ $json.settingsJson }}",
+        "responseFormat": "binary"
+      },
+      "id": "impozly-impose-pdf",
+      "name": "Impose PDF",
+      "type": "impozly",
+      "typeVersion": 1,
+      "position": [1020, 220],
+      "notes": "Select your Impozly API credential. Binary output is available as data.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Run Once": {
+      "main": [
+        [
+          {
+            "node": "Set job details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set job details": {
+      "main": [
+        [
+          {
+            "node": "Impose PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

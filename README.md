@@ -97,6 +97,13 @@ Passed through verbatim to the Impozly API. Everything is optional. Example:
 
 ## Example workflows
 
+### Importable workflow templates
+
+Import these JSON files into n8n, then select your Impozly API credential on each Impozly node:
+
+- [Impose a PDF by URL](examples/impose-pdf-by-url.json) — edit one setup node, then impose a public PDF and receive binary output.
+- [Gang up PDFs and download when complete](examples/gang-up-poll-download.json) — create a multi-file job, poll until completion, download the imposed output, and stop on failure or timeout.
+
 ### Impose a PDF and save to disk
 
 ```
