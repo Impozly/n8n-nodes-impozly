@@ -103,6 +103,7 @@ Import these JSON files into n8n, then select your Impozly API credential on eac
 
 - [Impose a PDF by URL](examples/impose-pdf-by-url.json) — edit one setup node, then impose a public PDF and receive binary output.
 - [Gang up PDFs and download when complete](examples/gang-up-poll-download.json) — create a multi-file job, poll until completion, download the imposed output, and stop on failure or timeout.
+- [AI chooses imposition settings](examples/ai-imposition-settings.json) — describe a print job in plain English, let an Ollama model choose structured settings, validate them through a whitelist/guardrail node, and impose the PDF. Requires Ollama and Impozly credentials.
 
 ### Impose a PDF and save to disk
 

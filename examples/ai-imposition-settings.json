@@ -1,0 +1,191 @@
+{
+  "name": "Impozly — AI chooses imposition settings",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI chooses imposition settings\n\nDescribe a print job in plain English. Ollama chooses the Impozly settings, a guardrail node whitelists and validates them, and Impozly returns the imposed PDF.\n\n1. Edit **Describe the job**.\n2. Select your **Ollama** credential on the model node and your **Impozly API** credential on the final node.\n3. Execute the workflow and inspect **Validate AI settings** to see the model's reasoning and sanitized settings.\n\nThis is a sample: the AI is constrained to known settings, but production workflows should still review unexpected layouts before printing.",
+        "width": 560,
+        "height": 420
+      },
+      "id": "note-ai-imposition",
+      "name": "How this works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [0, 40]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-ai-imposition",
+      "name": "Try a print job",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [620, 240]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assignment-ai-source-url",
+              "name": "sourceUrl",
+              "value": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+              "type": "string"
+            },
+            {
+              "id": "assignment-ai-job-name",
+              "name": "jobName",
+              "value": "ai-business-cards",
+              "type": "string"
+            },
+            {
+              "id": "assignment-ai-description",
+              "name": "jobDescription",
+              "value": "Single-sided 2 x 3.5 inch business cards on 12 x 18 inch sheets. Repeat the same design to fill each sheet, with 0.125 inch gutters and crop marks.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ai-job-description",
+      "name": "Describe the job",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [840, 240]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior prepress operator configuring Impozly PDF imposition. Convert the job description into conservative, valid settings.\n\nJob description:\n{{ $('Describe the job').item.json.jobDescription }}\n\nReturn only JSON with two fields:\n- reasoning: one or two sentences explaining the layout choice\n- settings: an Impozly settings object\n\nLayout rules:\n- Same design repeated on a sheet: mode StepAndRepeat.\n- Mixed designs packed efficiently: BestFitShortEdge or BestFitLongEdge.\n- Booklets: Booklet. Die-cut/contour nesting: NestCutContour or NestSparrow.\n- For StepAndRepeat without an exact row/column count, use autoLayout true and omit rows and columns.\n- Named paper sizes: Letter, Legal, Tabloid, A4, A3, A2. For any other sheet, use paperSizeName Custom plus customSheetWidth and customSheetHeight in inches.\n- If the product's finished trim size is stated, set customSourceTrimWidth and customSourceTrimHeight in inches.\n- Use gutters and margins in inches. Add crop marks when requested.\n- Only use bleedAdd when custom source trim is also set. Never invent bleed, cutter marks, barcodes, fold marks, or perforation.\n- Prefer autoRotateToFit true. Keep settings minimal; do not add speculative fields.\n\nDo not include markdown or code fences.",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "id": "ai-choose-imposition-settings",
+      "name": "AI chooses imposition settings",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [1060, 240]
+    },
+    {
+      "parameters": {
+        "model": "gemma4:31b-cloud",
+        "options": {}
+      },
+      "id": "ai-ollama-model",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [1060, 520]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"reasoning\": \"Use a uniform grid because the same card repeats across the sheet.\",\n  \"settings\": {\n    \"mode\": \"StepAndRepeat\",\n    \"paperSizeName\": \"Custom\",\n    \"customSheetWidth\": 18,\n    \"customSheetHeight\": 12,\n    \"customSourceTrimWidth\": 2,\n    \"customSourceTrimHeight\": 3.5,\n    \"autoLayout\": true,\n    \"autoRotateToFit\": true,\n    \"gutterH\": 0.125,\n    \"gutterV\": 0.125,\n    \"addCropMarks\": true\n  }\n}"
+      },
+      "id": "ai-settings-parser",
+      "name": "AI settings schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [1280, 520]
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Describe the job').first().json;\nconst ai = $json.output ?? $json;\nif (!ai || typeof ai.settings !== 'object' || ai.settings === null || Array.isArray(ai.settings)) {\n  throw new Error('The AI response did not contain a settings object');\n}\n\nconst allowed = new Set([\n  'mode', 'paperSizeName', 'landscape', 'customSheetWidth', 'customSheetHeight',\n  'rows', 'columns', 'autoLayout', 'autoRotateToFit', 'gutterH', 'gutterV',\n  'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'cellWidth', 'cellHeight',\n  'useBleedBox', 'maxBleedIn', 'bleedAdd', 'customSourceTrimWidth', 'customSourceTrimHeight',\n  'scaleToFit', 'scaleFitMethod', 'addCropMarks', 'cropMarkLength', 'cropMarkOffset',\n  'cropMarkLineWidth', 'backOrientation', 'headToFoot', 'addTableCutterMarks',\n  'registrationPreset', 'usePageBoxAsCutLine', 'cutContourSpotNames', 'nestAngleStep',\n  'nestEffort', 'nestSpacingIn', 'nestBleedIn', 'addSlugLine', 'slugShowFileName',\n  'slugShowDate', 'slugShowSheetNum'\n]);\nconst settings = {};\nconst droppedFields = [];\nfor (const [key, value] of Object.entries(ai.settings)) {\n  if (allowed.has(key)) settings[key] = value;\n  else droppedFields.push(key);\n}\n\nconst modes = ['SingleSided', 'DoubleSided', 'MirrorBack', 'StepAndRepeat', 'StepAndRepeatDoubleSided', 'StepAndRepeatMirrorBack', 'StepAndContinue', 'CutInStack', 'CutInStackDoubleSided', 'CutInStackMirrorBack', 'Booklet', 'BestFitShortEdge', 'BestFitLongEdge', 'BestFitLongEdgeDoubleSided', 'BestFitLongEdgeMirrorBack', 'NestCutContour', 'NestSparrow'];\nif (!modes.includes(settings.mode)) throw new Error(`Unsupported AI mode: ${settings.mode}`);\nconst paperSizes = ['Letter', 'Legal', 'Tabloid', 'A4', 'A3', 'A2', 'Custom'];\nif (!paperSizes.includes(settings.paperSizeName)) settings.paperSizeName = 'Letter';\n\nfunction clampNumber(key, min, max) {\n  if (settings[key] === undefined || settings[key] === null) return;\n  const value = Number(settings[key]);\n  if (!Number.isFinite(value)) throw new Error(`${key} must be numeric`);\n  settings[key] = Math.min(max, Math.max(min, value));\n}\nfor (const key of ['customSheetWidth', 'customSheetHeight']) clampNumber(key, 1, 200);\nfor (const key of ['gutterH', 'gutterV']) clampNumber(key, 0, 10);\nfor (const key of ['marginTop', 'marginBottom', 'marginLeft', 'marginRight']) clampNumber(key, 0, 20);\nfor (const key of ['customSourceTrimWidth', 'customSourceTrimHeight']) clampNumber(key, 0.001, 200);\nfor (const key of ['cropMarkLength', 'cropMarkOffset']) clampNumber(key, 0, 2);\nif (settings.rows !== undefined) settings.rows = Math.min(20, Math.max(1, Math.round(Number(settings.rows))));\nif (settings.columns !== undefined) settings.columns = Math.min(20, Math.max(1, Math.round(Number(settings.columns))));\n\nif (settings.paperSizeName === 'Custom' && (!settings.customSheetWidth || !settings.customSheetHeight)) {\n  throw new Error('Custom paper requires both customSheetWidth and customSheetHeight');\n}\nif (settings.autoLayout === true) {\n  delete settings.rows;\n  delete settings.columns;\n}\nconst hasTrimWidth = settings.customSourceTrimWidth !== undefined;\nconst hasTrimHeight = settings.customSourceTrimHeight !== undefined;\nif (hasTrimWidth !== hasTrimHeight) throw new Error('Custom source trim requires both width and height');\nif (Number(settings.bleedAdd || 0) > 0 && !hasTrimWidth) {\n  throw new Error('bleedAdd requires custom source trim');\n}\nif (['NestCutContour', 'NestSparrow'].includes(settings.mode) && Number(settings.bleedAdd || 0) > 0) {\n  throw new Error('Added bleed is not supported in nesting modes');\n}\nif (settings.addTableCutterMarks === true && settings.registrationPreset === undefined) {\n  settings.registrationPreset = 'CAMERA_DOT_5';\n}\nsettings.autoRotateToFit = settings.autoRotateToFit ?? true;\nsettings.addCropMarks = settings.addCropMarks ?? false;\n\nreturn [{\n  json: {\n    sourceUrl: request.sourceUrl,\n    jobName: request.jobName,\n    aiReasoning: ai.reasoning || '',\n    droppedFields,\n    settings,\n    settingsJson: JSON.stringify(settings)\n  }\n}];"
+      },
+      "id": "validate-ai-settings",
+      "name": "Validate AI settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1280, 240]
+    },
+    {
+      "parameters": {
+        "resource": "imposition",
+        "operation": "impose",
+        "sourceUrl": "={{ $json.sourceUrl }}",
+        "additionalFields": {
+          "imposeJobName": "={{ $json.jobName }}"
+        },
+        "settingsJson": "={{ $json.settingsJson }}",
+        "responseFormat": "binary"
+      },
+      "id": "impozly-impose-ai-settings",
+      "name": "Impose with AI settings",
+      "type": "impozly",
+      "typeVersion": 1,
+      "position": [1500, 240],
+      "notes": "Uses only the whitelisted settings produced by Validate AI settings.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Try a print job": {
+      "main": [
+        [
+          {
+            "node": "Describe the job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Describe the job": {
+      "main": [
+        [
+          {
+            "node": "AI chooses imposition settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI settings schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI chooses imposition settings",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI chooses imposition settings",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI chooses imposition settings": {
+      "main": [
+        [
+          {
+            "node": "Validate AI settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate AI settings": {
+      "main": [
+        [
+          {
+            "node": "Impose with AI settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
